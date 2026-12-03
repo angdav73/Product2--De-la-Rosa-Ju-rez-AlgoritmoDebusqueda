@@ -1,288 +1,141 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VetSearch | Búsqueda Evolutiva</title>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VetSearch | Planeación de servicios veterinarios con algoritmo genético</title>
 <style>
-:root{--primary:#167d75;--dark:#183b3a;--bg:#f4f8f7;--accent:#f3a64a;--muted:#718583}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--dark)}
-header{background:#fff;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0000000b}
-.logo{font-size:25px;font-weight:800;color:var(--primary)}.logo span{color:var(--accent)}
-nav a{text-decoration:none;color:var(--dark);margin-left:22px;font-size:14px;font-weight:600}
-.hero{background:linear-gradient(120deg,#126e68,#24a394);color:#fff;padding:50px 8%;display:flex;justify-content:space-between;align-items:center;gap:25px}
-.hero h1{font-size:clamp(28px,5vw,42px);margin-bottom:12px}.hero p{max-width:600px;line-height:1.7;color:#e4fffa}.hero-icon{font-size:90px}
-.container{max-width:1100px;margin:35px auto;padding:0 20px}
-.section-title{margin:10px 0 18px}.section-title h2{font-size:25px;margin-bottom:6px}.section-title p{color:var(--muted);font-size:14px}
-.card{background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 18px #193b3a0b;margin-bottom:22px}
-.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.full{grid-column:1/-1}
-.field label{display:block;font-weight:650;font-size:14px;margin-bottom:8px}
-.field input[type=text],.field input[type=number],.field select{width:100%;padding:12px;border:1px solid #d8e5e1;border-radius:9px;background:#fbfdfc;color:var(--dark);font:inherit}
-.field input:focus,.field select:focus{outline:2px solid var(--primary)}
-.params{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px;padding-top:18px;border-top:1px dashed #d8e5e1}
-.params input{width:100%;accent-color:var(--primary)}.params b{color:var(--primary)}
-button{border:none;cursor:pointer;padding:12px 20px;border-radius:9px;background:var(--primary);color:#fff;font:inherit;font-weight:700}
-button:hover{background:#105f59}button:disabled{opacity:.5;cursor:not-allowed}
-.btn-secondary{background:#e9f3f0;color:var(--primary)}.btn-secondary:hover{background:#d9ebe6}
-.actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
-.info{background:#fff7e9;border-left:4px solid var(--accent);padding:14px;border-radius:7px;font-size:13px;line-height:1.6;margin-top:18px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
-.stat{background:#fff;border-radius:13px;padding:18px;text-align:center;box-shadow:0 3px 14px #00000008}
-.stat strong{display:block;font-size:26px;color:var(--primary);margin-top:6px}.stat small{color:var(--muted)}
-.progress{width:100%;height:12px;background:#e8efec;border-radius:20px;overflow:hidden;margin:13px 0}
-.progress div{height:100%;width:0;background:linear-gradient(90deg,#16877c,#60c7a7);transition:width .3s}
-#estado{font-size:13px;color:var(--muted)}
-.process{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.step{background:#f2f8f6;padding:16px;border-radius:10px;text-align:center;border:1px solid #e0ece8}
-.step .emoji{font-size:26px}.step h4{margin:8px 0 5px;font-size:14px}.step p{font-size:12px;color:var(--muted)}
-canvas{width:100%;height:auto;display:block}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:8px}
-.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.table-wrap{overflow-x:auto;max-height:320px;overflow-y:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:420px}
-th,td{padding:10px;border-bottom:1px solid #edf1ef;text-align:center}th{background:#eff7f4;color:var(--primary);position:sticky;top:0}
-.result{border:2px solid #a9dcd0;background:#f4fcf9}
-.result-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.score{color:var(--primary);font-weight:800;font-size:25px}
-.plan-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #dfede7}.plan-item small{display:block;color:var(--muted)}.price{font-weight:800;white-space:nowrap}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
-.metric{background:#fff;border-radius:10px;padding:12px;font-size:13px}.metric .bar{height:8px;background:#e8efec;border-radius:8px;margin-top:8px;overflow:hidden}.metric .bar div{height:100%;background:var(--primary)}
-.badge{background:#dff4e9;color:#17734d;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:bold}
-footer{text-align:center;padding:28px 15px;background:var(--dark);color:#fff;margin-top:40px;font-size:13px}
-@media(max-width:700px){nav{display:none}.hero-icon{font-size:60px}.form-grid,.params,.metrics{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.process{grid-template-columns:1fr 1fr}.card{padding:16px}.full{grid-column:auto}}
-</style>
-</head>
-<body>
-<header>
-  <div class="logo">Vet<span>Search</span> 🐾</div>
-  <nav><a href="#registro">Mascota</a><a href="#algoritmo">Algoritmo</a><a href="#resultado">Resultados</a></nav>
-</header>
+:root{--navy:#0f2a43;--teal:#0e7c86;--bg:#f4f6f9;--line:#dde4ec;--mut:#64748b;--amb:#b7791f}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:#1e293b;line-height:1.5}
+header{background:#fff;border-bottom:3px solid var(--teal);padding:14px 6%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:700;color:var(--navy);letter-spacing:.3px}.logo b{color:var(--teal)}.logo small{display:block;font-size:11px;font-weight:500;color:var(--mut);letter-spacing:1px;text-transform:uppercase}
+nav a{color:var(--navy);text-decoration:none;font-size:13px;font-weight:600;margin-left:22px}
+.hero{background:var(--navy);color:#fff;padding:38px 6%}.hero h1{font-size:clamp(24px,4vw,34px);font-weight:600;max-width:760px}.hero p{max-width:720px;color:#b8c7d9;margin-top:10px;font-size:15px}
+.wrap{max-width:1100px;margin:28px auto;padding:0 20px}h2{font-size:19px;color:var(--navy);margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}h3{font-size:15px;color:var(--navy);margin-bottom:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;background:#fff}
+input[type=range]{width:100%;accent-color:var(--teal)}label b{color:var(--teal)}
+button{border:0;cursor:pointer;padding:11px 20px;border-radius:6px;background:var(--teal);color:#fff;font:inherit;font-weight:600}button:hover{background:#0a6068}button:disabled{opacity:.5;cursor:not-allowed}
+.sec{background:#fff;color:var(--navy);border:1px solid var(--teal)}.sec:hover{background:#eaf5f6}.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.note{background:#f1f5f9;border-left:4px solid var(--teal);padding:12px 14px;font-size:13px;color:#334155;margin-top:14px;border-radius:0 6px 6px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.st{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center}.st small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}.st strong{display:block;font-size:24px;color:var(--navy)}
+.bar{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:6px}.bar div{height:100%;background:var(--teal);width:0;transition:width .3s}
+canvas{width:100%;height:auto;display:block}.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.leg i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;border-bottom:1px solid #e8edf3;text-align:center}th{background:#f1f5f9;color:var(--navy);position:sticky;top:0}.tw{max-height:260px;overflow:auto}
+.plan{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e8edf3;font-size:14px}.plan small{display:block;color:var(--mut)}.plan .p{font-weight:700;white-space:nowrap}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.score{font-size:30px;font-weight:700;color:var(--teal)}.tag{background:#e0f2f1;color:#0a5c63;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.alt{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;margin-top:8px;font-size:13px}
+footer{background:var(--navy);color:#9fb3c8;text-align:center;padding:22px;font-size:12px;margin-top:30px}
+@media(max-width:760px){nav{display:none}.g2,.g3,.g5{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div class="logo">Vet<b>Search</b><small>Planeación de servicios veterinarios</small></div><nav><a href="#datos">Paciente</a><a href="#proceso">Algoritmo</a><a href="#resultado">Resultados</a><a href="#estadistica">Validación</a></nav></header>
+<section class="hero"><h1>Selección óptima de servicios veterinarios mediante algoritmo genético</h1><p>El sistema evoluciona planes de atención entre <b id="tot"></b> de combinaciones de servicios y clínicas, balanceando cobertura, adecuación al paciente, costo, calidad y cercanía.</p></section>
+<main class="wrap">
+<h2 id="datos">Datos del paciente</h2>
+<div class="card"><div class="g2">
+<div><label for="nombre">Nombre de la mascota</label><input id="nombre" type="text" maxlength="30" placeholder="Ej. Max"></div>
+<div><label for="especie">Especie</label><select id="especie"><option value="perro">Perro</option><option value="gato">Gato</option><option value="conejo">Conejo</option><option value="ave">Ave</option></select></div>
+<div><label for="edad">Etapa de vida</label><select id="edad"><option value="cachorro">Cachorro / joven</option><option value="adulto" selected>Adulto</option><option value="mayor">Adulto mayor</option></select></div>
+<div><label for="necesidad">Necesidad principal</label><select id="necesidad"><option value="general">Consulta general</option><option value="piel">Cuidado de piel</option><option value="digestivo">Cuidado digestivo</option><option value="dental">Salud dental</option><option value="vacunas">Vacunación</option></select></div>
+<div><label for="talla">Talla</label><select id="talla"><option value="chica">Chica</option><option value="mediana" selected>Mediana</option><option value="grande">Grande</option></select></div>
+<div><label for="vac">Estado de vacunación</label><select id="vac"><option value="aldia">Al día</option><option value="parcial" selected>Incompleta</option><option value="ninguna">Sin vacunas</option></select></div>
+<div><label for="urg">Nivel de urgencia</label><select id="urg"><option value="rutina" selected>Rutina</option><option value="pronto">Atención pronto</option><option value="urgente">Urgente</option></select></div>
+<div><label for="presupuesto">Presupuesto máximo simulado (MXN)</label><input id="presupuesto" type="number" min="500" max="20000" value="5000"></div></div>
+<h3 style="margin-top:20px">Criterios de decisión (importancia de 0 a 10)</h3>
+<div class="g5" id="pesos"></div>
+<h3 style="margin-top:20px">Parámetros del algoritmo</h3>
+<div class="g3">
+<div><label for="pP">Población: <b id="vP">40</b></label><input id="pP" type="range" min="10" max="80" step="2" value="40"></div>
+<div><label for="pG">Generaciones: <b id="vG">50</b></label><input id="pG" type="range" min="10" max="100" step="5" value="50"></div>
+<div><label for="pM">Mutación por gen: <b id="vM">12%</b></label><input id="pM" type="range" min="0" max="40" value="12"></div></div>
+<div class="note"><b>Aviso:</b> simulación académica. Clínicas, servicios y precios son ficticios; el sistema no diagnostica ni prescribe. Las decisiones médicas corresponden a un médico veterinario.</div>
+<div class="acts"><button id="bIni" onclick="iniciar()">Iniciar búsqueda evolutiva</button><button id="bCmp" class="sec" onclick="comparar()">Validar: 30 corridas AG vs. aleatoria</button><button id="bLim" class="sec" onclick="limpiar()">Limpiar</button></div></div>
 
-<section class="hero">
-  <div>
-    <h1>La tecnología al cuidado de tu mascota</h1>
-    <p>Un algoritmo genético explora miles de combinaciones de servicios veterinarios y evoluciona hasta encontrar la que mejor cubre la necesidad de tu mascota, respeta su especie y edad, y cabe en tu presupuesto.</p>
-  </div>
-  <div class="hero-icon">🐶</div>
-</section>
+<h2 id="proceso">Proceso evolutivo</h2>
+<div class="stats"><div class="st"><small>Generación</small><strong id="sGen">0</strong></div><div class="st"><small>Mejor aptitud</small><strong id="sBest">0%</strong></div><div class="st"><small>Aptitud promedio</small><strong id="sAvg">0%</strong></div><div class="st"><small>Búsqueda aleatoria</small><strong id="sAl">0%</strong></div></div>
+<div class="card"><div class="bar"><div id="barra"></div></div><p id="estado" style="font-size:13px;color:var(--mut);margin-top:8px">Esperando el inicio del algoritmo.</p></div>
+<div class="card"><h3>Evolución de la aptitud (mismo número de evaluaciones para ambos métodos)</h3><canvas id="gr" width="900" height="290"></canvas>
+<div class="leg"><span><i style="background:#0e7c86"></i>AG: mejor encontrado</span><span><i style="background:#b7791f"></i>AG: promedio de la población</span><span><i style="background:#64748b"></i>Búsqueda aleatoria: mejor encontrado</span></div></div>
+<div class="card"><h3>Registro de generaciones</h3><div class="tw"><table><thead><tr><th>Generación</th><th>Mejor aptitud</th><th>Promedio</th><th>Búsqueda aleatoria</th></tr></thead><tbody id="hist"><tr><td colspan="4">Sin datos.</td></tr></tbody></table></div></div>
 
-<main class="container">
-<section id="registro">
-  <div class="section-title"><h2>🐾 Datos de la mascota</h2><p>Ingresa la información y ajusta los parámetros de la evolución.</p></div>
-  <div class="card">
-    <div class="form-grid">
-      <div class="field"><label for="nombre">Nombre de la mascota</label><input id="nombre" type="text" maxlength="30" placeholder="Ej. Max"></div>
-      <div class="field"><label for="especie">Tipo de mascota</label>
-        <select id="especie"><option value="perro">🐶 Perro</option><option value="gato">🐱 Gato</option><option value="otro">🐾 Otro</option></select></div>
-      <div class="field"><label for="edad">Edad</label>
-        <select id="edad"><option value="cachorro">Cachorro / joven</option><option value="adulto" selected>Adulto</option><option value="mayor">Adulto mayor</option></select></div>
-      <div class="field"><label for="necesidad">Necesidad principal</label>
-        <select id="necesidad"><option value="general">Consulta general</option><option value="piel">Cuidado de piel</option><option value="digestivo">Cuidado digestivo</option><option value="dental">Salud dental</option><option value="vacunas">Vacunación</option></select></div>
-      <div class="field full"><label for="presupuesto">Presupuesto máximo simulado (MXN)</label><input id="presupuesto" type="number" min="300" max="10000" value="1800"></div>
-    </div>
-    <div class="params">
-      <div class="field"><label for="pP">Población: <b id="vP">30</b></label><input id="pP" type="range" min="10" max="60" step="2" value="30"></div>
-      <div class="field"><label for="pG">Generaciones: <b id="vG">40</b></label><input id="pG" type="range" min="10" max="80" step="5" value="40"></div>
-      <div class="field"><label for="pM">Mutación por gen: <b id="vM">15%</b></label><input id="pM" type="range" min="0" max="40" step="1" value="15"></div>
-    </div>
-    <div class="info"><b>Importante:</b> es una simulación académica. Los servicios y precios son ficticios y el algoritmo no diagnostica ni prescribe tratamientos; las decisiones médicas las toma un veterinario.</div>
-    <div class="actions">
-      <button id="startBtn" onclick="iniciar()">🧬 Iniciar búsqueda evolutiva</button>
-      <button class="btn-secondary" id="clearBtn" onclick="limpiar()">Limpiar</button>
-    </div>
-  </div>
-</section>
-
-<section id="algoritmo">
-  <div class="section-title"><h2>🧬 Proceso del algoritmo genético</h2><p>Cada individuo es un plan de 5 servicios (5 genes). Observa cómo mejora la población.</p></div>
-  <div class="stats">
-    <div class="stat"><small>Generación</small><strong id="sGen">0</strong></div>
-    <div class="stat"><small>Mejor aptitud</small><strong id="sBest">0%</strong></div>
-    <div class="stat"><small>Aptitud promedio</small><strong id="sAvg">0%</strong></div>
-    <div class="stat"><small>Óptimo global</small><strong id="sOpt">–</strong></div>
-  </div>
-  <div class="card">
-    <h3>Progreso evolutivo</h3>
-    <div class="progress"><div id="barra"></div></div>
-    <p id="estado">Esperando el inicio del algoritmo...</p>
-  </div>
-  <div class="card">
-    <h3 style="margin-bottom:16px">Etapas de la evolución</h3>
-    <div class="process">
-      <div class="step"><div class="emoji">👥</div><h4>1. Población</h4><p>Planes de servicios generados al azar.</p></div>
-      <div class="step"><div class="emoji">🏆</div><h4>2. Selección</h4><p>Torneos de 3 planes: gana el de mayor aptitud.</p></div>
-      <div class="step"><div class="emoji">🧬</div><h4>3. Cruza</h4><p>Dos padres intercambian genes en un punto de corte.</p></div>
-      <div class="step"><div class="emoji">🔄</div><h4>4. Mutación y elitismo</h4><p>Algunos genes cambian al azar; los 2 mejores pasan intactos.</p></div>
-    </div>
-  </div>
-  <div class="card">
-    <h3>📈 Evolución de la aptitud</h3>
-    <canvas id="grafica" width="900" height="270"></canvas>
-    <div class="legend">
-      <span><i style="background:#16877c"></i>Mejor encontrado</span><span><i style="background:#f3a64a"></i>Promedio de la población</span><span><i style="background:#9aa9a6"></i>Óptimo global (fuerza bruta)</span>
-    </div>
-  </div>
-  <div class="card">
-    <h3 style="margin-bottom:12px">Registro de generaciones</h3>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Generación</th><th>Mejor aptitud</th><th>Promedio</th><th>Estado</th></tr></thead>
-      <tbody id="historial"><tr><td colspan="4">Aún no hay datos.</td></tr></tbody>
-    </table></div>
-  </div>
-</section>
-
-<section id="resultado">
-  <div class="section-title"><h2>🏅 Mejor solución encontrada</h2><p>Resultado de la evolución de las combinaciones.</p></div>
-  <div class="card result" id="resultadoCard"><p style="text-align:center;padding:20px;color:var(--muted)">🔬 Ejecuta el algoritmo para ver el resultado.</p></div>
-</section>
+<h2 id="resultado">Plan recomendado</h2>
+<div class="card" id="res"><p style="text-align:center;color:var(--mut)">Ejecuta el algoritmo para ver el resultado.</p></div>
+<h2 id="estadistica">Validación estadística</h2>
+<div class="card" id="cmp"><p style="text-align:center;color:var(--mut)">Pulsa «Validar» para repetir ambos métodos 30 veces y comparar resultados.</p></div>
 </main>
-
-<footer>
-  <p>VetSearch © 2026 | Proyecto académico de Inteligencia Artificial</p>
-  <p style="margin-top:6px">Búsqueda evolutiva mediante algoritmo genético.</p>
-</footer>
-
+<footer>VetSearch · Proyecto académico de Fundamentos de Inteligencia Artificial · Búsqueda evolutiva</footer>
 <script>
-/* ============ 1. BASE DE DATOS SIMULADA (5 categorías = 5 genes) ============ */
-const ALL = ['general','piel','digestivo','dental','vacunas'];
-// s(nombre, precio, necesidades que cubre, especie permitida, edad permitida)
-const s = (n, p, t, e = '*', a = '*') => ({n, p, t, e, a});
-const CAT = [
-  {titulo:'Consulta', op:[s('Consulta general',350,ALL), s('Consulta especializada',550,['piel','digestivo','dental']), s('Valoración preventiva',280,['general','vacunas']), s('Sin consulta',0,[])]},
-  {titulo:'Revisión', op:[s('Revisión física básica',200,ALL), s('Evaluación dermatológica',400,['piel']), s('Evaluación digestiva',450,['digestivo']), s('Evaluación dental',350,['dental']), s('Revisión de cartilla',150,['vacunas']), s('Chequeo geriátrico',480,['general'],'*','mayor')]},
-  {titulo:'Estudio de apoyo', op:[s('Citología de piel',320,['piel']), s('Análisis de heces',260,['digestivo']), s('Limpieza dental básica',700,['dental']), s('Biometría hemática',420,['general','digestivo']), s('Sin estudio',0,[])]},
-  {titulo:'Prevención', op:[s('Vacuna múltiple canina',380,['vacunas'],'perro'), s('Vacuna triple felina',380,['vacunas'],'gato'), s('Vacuna de cachorro',420,['vacunas'],'*','cachorro'), s('Desparasitación',180,['general','digestivo','vacunas']), s('Sin prevención',0,[])]},
-  {titulo:'Orientación', op:[s('Cuidados generales',180,['general']), s('Higiene de piel',250,['piel']), s('Alimentación',220,['digestivo']), s('Higiene dental',200,['dental']), s('Plan de vacunación',250,['vacunas']), s('Sin orientación',0,[])]}
-];
-const NG = CAT.length;
-const aleatorio = n => Math.floor(Math.random() * n);
-const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 1. DATOS: 8 genes (categorías); cada gen elige un servicio en una clínica, o ninguno */
+const NEC=['general','piel','digestivo','dental','vacunas'],A=NEC,PG=['perro','gato'],S=(n,p,t,e='*',a='*')=>({n,p,t,e,a});
+const SV=[['Consulta',[S('Consulta general',350,A,PG),S('Consulta especializada',550,['piel','digestivo','dental'],PG),S('Valoración preventiva',280,['general','vacunas'],PG),S('Consulta de exóticos y aves',600,A,['conejo','ave'])]],
+['Exploración',[S('Revisión física completa',250,A),S('Evaluación dermatológica',420,['piel']),S('Evaluación dental',380,['dental'])]],
+['Diagnóstico',[S('Citología de piel',320,['piel']),S('Coproparasitoscópico',260,['digestivo']),S('Biometría hemática',420,['general','digestivo'])]],
+['Prevención',[S('Vacuna múltiple canina',380,['vacunas'],'perro'),S('Vacuna triple felina',380,['vacunas'],'gato'),S('Desparasitación',180,['general','digestivo','vacunas']),S('Vacuna para conejo (mixomatosis)',350,['vacunas'],'conejo')]],
+['Tratamiento',[S('Limpieza dental',700,['dental']),S('Baño medicado',350,['piel'],['perro','gato','conejo']),S('Dieta terapéutica',480,['digestivo'],'*',['adulto','mayor'])]],
+['Higiene',[S('Higiene general',200,['general','piel']),S('Higiene dental',220,['dental']),S('Cuidado de oídos y uñas',180,['general'])]],
+['Seguimiento',[S('Control a los 15 días',250,A),S('Control telefónico',100,A),S('Plan de revisiones anual',600,['general','vacunas'])]],
+['Orientación',[S('Guía de cuidados',180,['general']),S('Plan de alimentación',220,['digestivo']),S('Plan de vacunación',250,['vacunas'])]],
+['Imagen',[S('Radiografía',600,['general','digestivo','dental']),S('Ultrasonido abdominal',750,['digestivo','general']),S('Rayos X dental',500,['dental'])]],
+['Cirugía',[S('Extracción dental',1200,['dental']),S('Cirugía menor de piel',900,['piel']),S('Procedimiento ambulatorio',800,['general','piel'])]]];
+const CL=[{n:'Clínica Central',f:1.15,d:1.2,c:4.8},{n:'Hospital Angelópolis',f:1.35,d:3.5,c:4.9},{n:'Vet Express',f:.8,d:2,c:4},{n:'PetCare Sur',f:.95,d:4.8,c:4.4}];
+const OP=SV.map(([ti,ss])=>[{n:'Sin este servicio',cl:'—',p:0,t:[],e:'*',a:'*',d:0,c:0,ti}].concat(ss.flatMap(s=>CL.map(c=>({...s,cl:c.n,p:Math.round(s.p*c.f),d:c.d,c:c.c,ti})))));
+const NG=OP.length,TOTAL=OP.reduce((a,o)=>a*o.length,1),$=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PN=[['Cobertura de la necesidad',5],['Adecuación a especie y edad',3],['Economía',3],['Calidad de la clínica',2],['Cercanía',2]];
+$('tot').textContent=TOTAL.toLocaleString('es-MX');$('pesos').innerHTML=PN.map(([n,v],i)=>`<div><label>${n}: <b id="w${i}">${v}</b></label><input type="range" id="pw${i}" min="0" max="10" value="${v}" oninput="$('w${i}').textContent=this.value"></div>`).join('');
+[['pP','vP',''],['pG','vG',''],['pM','vM','%']].forEach(([i,o,u])=>$(i).oninput=()=>$(o).textContent=$(i).value+u);
 
-/* ============ 2. FUNCIÓN DE APTITUD (0-100) ============ */
-// 55 pts cobertura de la necesidad + 25 pts adecuación a especie/edad + 20 pts economía - penalización por exceso
-function detalle(genes, ctx) {
-  const sel = genes.map((v, i) => CAT[i].op[v]), reales = sel.filter(x => x.p > 0);
-  const costo = sel.reduce((a, x) => a + x.p, 0);
-  let cob = Math.min(reales.filter(x => x.t.includes(ctx.nec)).length, 4) / 4;
-  if (ctx.nec === 'vacunas' && !reales.some(x => x.n.startsWith('Vacuna'))) cob *= 0.6;   // vacunación exige una vacuna
-  const comp = reales.length ? reales.filter(x => (x.e === '*' || x.e === ctx.esp) && (x.a === '*' || x.a === ctx.edad)).length / reales.length : 0;
-  let eco = 0, pen = 0;
-  if (costo <= ctx.pres) eco = 1 - 0.4 * costo / ctx.pres; else pen = Math.min(60, (costo - ctx.pres) / ctx.pres * 100);
-  const f = Math.max(0, Math.min(100, 55 * cob + 25 * comp + 20 * eco - pen));
-  return {sel, costo, cob, comp, eco, pen, f};
-}
+/* 2. FUNCIÓN DE APTITUD (0-100): suma ponderada de 5 criterios menos penalización por exceder el presupuesto */
+const DOSIS=['Prevención','Tratamiento','Cirugía'],TALLA={chica:.9,mediana:1,grande:1.2};   // la talla encarece lo que depende de la dosis
+const ok=(x,c)=>(x.e==='*'||[].concat(x.e).includes(c.esp))&&(x.a==='*'||x.a.includes(c.edad))&&!(c.vac==='aldia'&&x.n.startsWith('Vacuna')),cl01=v=>Math.max(0,Math.min(1,v));
+function detalle(g,c){const sel=g.map((v,i)=>{const o=OP[i][v];return{...o,pe:Math.round(o.p*(DOSIS.includes(o.ti)?c.tf:1))}}),real=sel.filter(x=>x.p>0),n=real.length||1,costo=sel.reduce((a,x)=>a+x.pe,0);
+ let cob=Math.min(real.filter(x=>x.t.includes(c.nec)).length,5)/5;if(c.nec==='vacunas'&&c.vac!=='aldia'&&!real.some(x=>x.n.startsWith('Vacuna')))cob*=.6;if(['conejo','ave'].includes(c.esp)&&!real.some(x=>x.n.startsWith('Consulta de exóticos')))cob*=.7;   // exóticos requieren especialista
+ const comp=real.filter(x=>ok(x,c)).length/n,cal=cl01((real.reduce((a,x)=>a+x.c,0)/n-3.5)/1.5),dist=real.reduce((a,x)=>a+x.d,0)/n,cer=cl01(1-dist/6);
+ const eco=costo<=c.pres?1-.4*costo/c.pres:0,pen=costo>c.pres?Math.min(60,(costo-c.pres)/c.pres*100):0,W=c.W,sw=W.reduce((a,b)=>a+b,0)||1;
+ const f=Math.max(0,Math.min(100,100*(W[0]*cob+W[1]*comp+W[2]*eco+W[3]*cal+W[4]*cer)/sw-pen));return{sel,costo,cob,comp,eco,cal,cer,pen,f,dist}}
 
-/* ============ 3. OPERADORES GENÉTICOS ============ */
-const nuevoGenoma = () => CAT.map(c => aleatorio(c.op.length));
-const evaluarPob = (genomas, ctx) => genomas.map(g => ({g, d: detalle(g, ctx)})).sort((a, b) => b.d.f - a.d.f);
+/* 3. OPERADORES GENÉTICOS */
+const nuevo=()=>OP.map(o=>rnd(o.length)),cmp=(a,b)=>(b.d.f-a.d.f)||(a.d.costo-b.d.costo);  // desempate: el plan más barato
+const evalPob=(gs,c)=>gs.map(g=>({g,d:detalle(g,c)})).sort(cmp);
+function torneo(p,k=3){let m=p[rnd(p.length)];for(let i=1;i<k;i++){const x=p[rnd(p.length)];if(cmp(x,m)<0)m=x}return m.g}
+function cruzar(a,b){const p=1+rnd(NG-1);return[[...a.slice(0,p),...b.slice(p)],[...b.slice(0,p),...a.slice(p)]]}
+const mutar=(g,pm)=>g.map((v,i)=>Math.random()<pm?rnd(OP[i].length):v);
+function sig(p,P,pm){const n=[p[0].g.slice(),p[1].g.slice()];while(n.length<P){const h=Math.random()<.9?cruzar(torneo(p),torneo(p)):[torneo(p).slice(),torneo(p).slice()];h.forEach(x=>{if(n.length<P)n.push(mutar(x,pm))})}return n}
+function* ga(c,P,G,pm){let gs=Array.from({length:P},nuevo),m=-1;for(let k=1;k<=G;k++){const pob=evalPob(gs,c),prom=pob.reduce((a,x)=>a+x.d.f,0)/P;m=Math.max(m,pob[0].d.f);yield{k,pob,prom,m};gs=sig(pob,P,pm)}}
+function azar(c,P,G){let b=0;const h=[];for(let k=0;k<G;k++){for(let i=0;i<P;i++)b=Math.max(b,detalle(nuevo(),c).f);h.push(b)}return h}   // mismas P×G evaluaciones
 
-function torneo(pob, k = 3) {                      // selección por torneo
-  let mejor = pob[aleatorio(pob.length)];
-  for (let i = 1; i < k; i++) { const c = pob[aleatorio(pob.length)]; if (c.d.f > mejor.d.f) mejor = c; }
-  return mejor.g;
-}
-function cruzar(a, b) {                            // cruza de un punto
-  const p = 1 + aleatorio(NG - 1);
-  return [[...a.slice(0, p), ...b.slice(p)], [...b.slice(0, p), ...a.slice(p)]];
-}
-function mutar(g, pm) { return g.map((v, i) => Math.random() < pm ? aleatorio(CAT[i].op.length) : v); }
-
-function siguiente(pob, P, pm) {                   // elitismo (2) + hijos por torneo, cruza y mutación
-  const nueva = [pob[0].g.slice(), pob[1].g.slice()];
-  while (nueva.length < P) {
-    const hijos = Math.random() < 0.9 ? cruzar(torneo(pob), torneo(pob)) : [torneo(pob).slice(), torneo(pob).slice()];
-    hijos.forEach(h => { if (nueva.length < P) nueva.push(mutar(h, pm)); });
-  }
-  return nueva;
-}
-
-function fuerzaBruta(ctx) {                        // referencia: evalúa TODAS las combinaciones
-  let mejor = null, total = 0;
-  const g = Array(NG).fill(0);
-  (function rec(i) {
-    if (i === NG) { total++; const d = detalle(g, ctx); if (!mejor || d.f > mejor.d.f) mejor = {g: g.slice(), d}; return; }
-    for (let v = 0; v < CAT[i].op.length; v++) { g[i] = v; rec(i + 1); }
-  })(0);
-  return {mejor, total};
-}
-
-/* ============ 4. INTERFAZ Y EJECUCIÓN ============ */
-const $ = id => document.getElementById(id);
-let ctx, P, G, PM, pob, genomas, hist, mejorGlobal, opt, gen, ejecutando = false;
-
-[['pP','vP',''], ['pG','vG',''], ['pM','vM','%']].forEach(([i, o, u]) => $(i).oninput = () => $(o).textContent = $(i).value + u);
-
-function iniciar() {
-  if (ejecutando) return;
-  const nombre = $('nombre').value.trim(), pres = Number($('presupuesto').value);
-  if (!nombre) { alert('Por favor, escribe el nombre de tu mascota.'); return; }
-  if (!Number.isFinite(pres) || pres < 300 || pres > 10000) { alert('El presupuesto debe estar entre $300 y $10,000.'); return; }
-  ctx = {nec: $('necesidad').value, esp: $('especie').value, edad: $('edad').value, pres};
-  P = +$('pP').value; G = +$('pG').value; PM = +$('pM').value / 100;
-  opt = fuerzaBruta(ctx);
-  genomas = Array.from({length: P}, nuevoGenoma);
-  hist = []; mejorGlobal = null; gen = 0; ejecutando = true;
-  ['startBtn', 'clearBtn'].forEach(i => $(i).disabled = true);
-  $('historial').innerHTML = ''; $('barra').style.width = '0%';
-  $('sOpt').textContent = opt.mejor.d.f.toFixed(1) + '%';
-  $('resultadoCard').innerHTML = '<p style="text-align:center;padding:20px">🧬 Evolucionando...</p>';
-  $('estado').textContent = 'Generando población inicial de ' + P + ' planes...';
-  graficar(); setTimeout(paso, 150);
-}
-
-function paso() {
-  pob = evaluarPob(genomas, ctx); gen++;
-  const top = pob[0], prom = pob.reduce((a, x) => a + x.d.f, 0) / pob.length;
-  if (!mejorGlobal || top.d.f > mejorGlobal.d.f + 1e-9) mejorGlobal = {g: top.g.slice(), d: top.d, gen};
-  hist.push({mejor: mejorGlobal.d.f, prom});
-  $('sGen').textContent = gen + '/' + G; $('sBest').textContent = mejorGlobal.d.f.toFixed(1) + '%'; $('sAvg').textContent = prom.toFixed(1) + '%';
-  $('barra').style.width = gen / G * 100 + '%';
-  $('estado').textContent = 'Generación ' + gen + ': evaluando, seleccionando, cruzando y mutando.';
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${gen}</td><td>${mejorGlobal.d.f.toFixed(1)}%</td><td>${prom.toFixed(1)}%</td><td><span class="badge">Evolucionando</span></td>`;
-  $('historial').prepend(tr); graficar();
-  if (gen >= G) return finalizar();
-  genomas = siguiente(pob, P, PM); setTimeout(paso, 110);
-}
-
-function graficar() {
-  const cv = $('grafica'), c = cv.getContext('2d'), W = cv.width, H = cv.height, m = 48;
-  const x = i => m + (G > 1 ? i / (G - 1) : 0) * (W - 2 * m), y = v => H - m - v / 100 * (H - 2 * m);
-  c.clearRect(0, 0, W, H); c.font = '13px Arial'; c.lineWidth = 1;
-  [0, 25, 50, 75, 100].forEach(v => {
-    c.strokeStyle = '#e5eeea'; c.beginPath(); c.moveTo(m, y(v)); c.lineTo(W - m, y(v)); c.stroke();
-    c.fillStyle = '#718583'; c.textAlign = 'right'; c.fillText(v + '%', m - 8, y(v) + 4);
-  });
-  c.textAlign = 'center'; c.fillStyle = '#718583';
-  if (hist && hist.length) { c.fillText('Generaciones (1 a ' + G + ')', W / 2, H - 10); }
-  else { c.fillText('Esperando datos...', W / 2, H / 2); return; }
-  if (opt) { c.setLineDash([6, 5]); c.strokeStyle = '#9aa9a6'; c.beginPath(); c.moveTo(m, y(opt.mejor.d.f)); c.lineTo(W - m, y(opt.mejor.d.f)); c.stroke(); c.setLineDash([]); }
-  [['mejor', '#16877c'], ['prom', '#f3a64a']].forEach(([k, col]) => {
-    c.strokeStyle = col; c.lineWidth = 3; c.beginPath();
-    hist.forEach((d, i) => i ? c.lineTo(x(i), y(d[k])) : c.moveTo(x(i), y(d[k])));
-    c.stroke();
-  });
-  c.lineWidth = 1;
-}
-
-function finalizar() {
-  ejecutando = false; ['startBtn', 'clearBtn'].forEach(i => $(i).disabled = false);
-  $('estado').textContent = 'Búsqueda finalizada tras ' + G + ' generaciones.';
-  document.querySelectorAll('#historial .badge').forEach(b => b.textContent = 'Finalizada');
-  mostrarResultado();
-}
-
-function mostrarResultado() {
-  const d = mejorGlobal.d, pct = v => Math.round(v * 100);
-  const llego = d.f >= opt.mejor.d.f - 1e-9, evals = P * G;
-  const lista = d.sel.map((x, i) => `<div class="plan-item"><div><b>${x.n}</b><small>${CAT[i].titulo}</small></div><div class="price">${x.p ? '$' + x.p.toLocaleString('es-MX') + ' MXN' : '—'}</div></div>`).join('');
-  const dentro = d.costo <= ctx.pres;
-  $('resultadoCard').innerHTML = `
-    <div class="result-header"><div><span class="badge">Mejor individuo encontrado</span>
-      <h2 style="margin-top:10px">🐾 Resultado para ${esc($('nombre').value.trim())}</h2></div><div class="score">${d.f.toFixed(1)}%</div></div>
-    <p style="color:#718583;margin-bottom:12px">${$('especie').selectedOptions[0].text} · ${$('edad').selectedOptions[0].text} · Necesidad: ${$('necesidad').selectedOptions[0].text}</p>
-    ${lista}
-    <div class="metrics">
-      <div class="metric">Cobertura de la necesidad<b> ${pct(d.cob)}%</b><div class="bar"><div style="width:${pct(d.cob)}%"></div></div></div>
-      <div class="metric">Adecuación a especie y edad<b> ${pct(d.comp)}%</b><div class="bar"><div style="width:${pct(d.comp)}%"></div></div></div>
-      <div class="metric">Costo: <b>$${d.costo.toLocaleString('es-MX')}</b> de $${ctx.pres.toLocaleString('es-MX')}<div class="bar"><div style="width:${Math.min(100, d.costo 
+/* 4. EJECUCIÓN E INTERFAZ */
+let ctx,P,G,PM,it,hG=[],hP=[],hA=[],run=false,last;
+function leer(){const nombre=$('nombre').value.trim(),pres=+$('presupuesto').value;if(!nombre){alert('Escribe el nombre de la mascota.');return false}
+ if(!(pres>=500&&pres<=20000)){alert('El presupuesto debe estar entre $500 y $20,000.');return false}
+ ctx={nec:$('necesidad').value,esp:$('especie').value,edad:$('edad').value,pres,tf:TALLA[$('talla').value],vac:$('vac').value,urg:$('urg').value,W:PN.map((_,i)=>+$('pw'+i).value)};if(ctx.urg==='pronto')ctx.W[4]*=1.5;if(ctx.urg==='urgente'){ctx.W[4]*=2.5;ctx.W[2]*=.5}P=+$('pP').value;G=+$('pG').value;PM=+$('pM').value/100;return true}
+function bloquear(b){['bIni','bCmp','bLim'].forEach(i=>$(i).disabled=b);run=b}
+function iniciar(){if(run||!leer())return;bloquear(true);hG=[];hP=[];hA=azar(ctx,P,G);it=ga(ctx,P,G,PM);$('hist').innerHTML='';$('res').innerHTML='<p style="text-align:center">Evolucionando...</p>';tick()}
+function tick(){const r=it.next().value;last=r;hG.push(r.m);hP.push(r.prom);const a=hA[r.k-1];
+ $('sGen').textContent=r.k+'/'+G;$('sBest').textContent=r.m.toFixed(1)+'%';$('sAvg').textContent=r.prom.toFixed(1)+'%';$('sAl').textContent=a.toFixed(1)+'%';$('barra').style.width=r.k/G*100+'%';
+ $('estado').textContent='Generación '+r.k+': evaluación, selección por torneo, cruza y mutación.';
+ const tr=document.createElement('tr');tr.innerHTML=`<td>${r.k}</td><td>${r.m.toFixed(1)}%</td><td>${r.prom.toFixed(1)}%</td><td>${a.toFixed(1)}%</td>`;$('hist').prepend(tr);graficar();
+ if(r.k>=G){bloquear(false);$('estado').textContent='Búsqueda finalizada.';return mostrar()}setTimeout(tick,90)}
+function graficar(){const cv=$('gr'),c=cv.getContext('2d'),W=cv.width,H=cv.height,m=46,x=i=>m+(G>1?i/(G-1):0)*(W-2*m),y=v=>H-m-v/100*(H-2*m);
+ c.clearRect(0,0,W,H);c.font='13px Arial';[0,25,50,75,100].forEach(v=>{c.strokeStyle='#e2e8f0';c.lineWidth=1;c.beginPath();c.moveTo(m,y(v));c.lineTo(W-m,y(v));c.stroke();c.fillStyle='#64748b';c.textAlign='right';c.fillText(v+'%',m-8,y(v)+4)});
+ c.textAlign='center';c.fillStyle='#64748b';c.fillText('Generaciones (1 a '+G+')',W/2,H-10);
+ [[hG,'#0e7c86'],[hP,'#b7791f'],[hA.slice(0,hG.length),'#64748b']].forEach(([h,col])=>{c.strokeStyle=col;c.lineWidth=3;c.beginPath();h.forEach((v,i)=>i?c.lineTo(x(i),y(v)):c.moveTo(x(i),y(v)));c.stroke()})}
+function mostrar(){const seen=new Set(),top=[];for(const p of last.pob){const k=p.g.join();if(!seen.has(k)){seen.add(k);top.push(p)}if(top.length==3)break}
+ const d=top[0].d,pct=v=>Math.round(v*100),ev=P*G,fa=hA[G-1],dentro=d.costo<=ctx.pres,m=[['Cobertura',d.cob],['Adecuación',d.comp],['Calidad',d.cal],['Cercanía',d.cer]];
+ $('res').innerHTML=`<div class="rh"><div><span class="tag">Mejor plan encontrado</span><h3 style="margin:8px 0 0;font-size:18px">Plan para ${esc($('nombre').value.trim())}</h3></div><div class="score">${d.f.toFixed(1)}%</div></div><p style="color:var(--mut);font-size:13px;margin-bottom:6px">${['especie','edad','talla','necesidad','vac','urg'].map(i=>$(i).selectedOptions[0].text).join(' · ')}</p>
+ ${d.sel.map(x=>`<div class="plan"><div><b>${x.p?x.n:'—'}</b><small>${x.ti} · ${x.cl}${x.p?' · '+x.c.toFixed(1)+' ★ · '+x.d+' km':''}</small></div><div class="p">${x.p?'$'+x.pe.toLocaleString('es-MX'):'—'}</div></div>`).join('')}
+ <div class="g5" style="margin:16px 0">${m.map(([n,v])=>`<div style="font-size:13px">${n}: <b>${pct(v)}%</b><div class="bar"><div style="width:${pct(v)}%"></div></div></div>`).join('')}
+ <div style="font-size:13px">Costo: <b>$${d.costo.toLocaleString('es-MX')}</b><div class="bar"><div style="width:${Math.min(100,d.costo/ctx.pres*100)}%;background:${dentro?'#0e7c86':'#c2410c'}"></div></div></div></div>
+ <p style="font-weight:600;color:${dentro?'#0a6b4f':'#c2410c'}">${dentro?'Dentro del presupuesto ($'+ctx.pres.toLocaleString('es-MX')+')':'Supera el presupuesto'}</p>
+ <h3 style="margin-top:16px">Alternativas</h3>${top.slice(1).map((p,i)=>`<div class="alt"><span>Opción ${i+2}: ${p.d.sel.filter(x=>x.p).map(x=>x.n).join(', ')}</span><b>${p.d.f.toFixed(1)}% · $${p.d.costo.toLocaleString('es-MX')}</b></div>`).join('')}
+ <div class="note"><b>Interpretación:</b> el espacio de búsqueda tiene ${TOTAL.toLocaleString('es-MX')} combinaciones; revisarlas todas es inviable. El algoritmo genético evaluó ${ev.toLocaleString('es-MX')} planes (${ev/TOTAL*100<.0001?'menos del 0.0001':(ev/TOTAL*100).toFixed(4)}% del espacio) y alcanzó ${d.f.toFixed(1)}%. Una búsqueda aleatoria con las mismas evaluaciones llegó a ${fa.toFixed(1)}%${d.f>fa?', por lo que la evolución superó al azar en '+(d.f-fa).toFixed(1)+' puntos':''}. La aptitud mide criterios ponderados, no calidad clínica.</div>`;$('res').scrollIntoView({behavior:'smooth'})}
+const media=a=>a.reduce((s,x)=>s+x,0)/a.length,desv=a=>{const m=media(a);return Math.sqrt(media(a.map(x=>(x-m)**2)))};
+function comparar(){if(run||!leer())return;bloquear(true);$('cmp').innerHTML='<p style="text-align:center">Ejecutando 30 corridas de cada método...</p>';
+ setTimeout(()=>{const R=30,a=[],b=[];for(let i=0;i<R;i++){let m=0;for(const r of ga(ctx,P,G,PM))m=r.m;a.push(m);b.push(azar(ctx,P,G)[G-1])}
+ const gana=a.filter((v,i)=>v>b[i]).length,f=v=>v.toFixed(1)+'%';
+ $('cmp').innerHTML=`<table><thead><tr><th>Método (${R} corridas, ${(P*G).toLocaleString('es-MX')} evaluaciones c/u)</th><th>Media</th><th>Desv. estándar</th><th>Mejor</th><th>Peor</th></tr></thead><tbody>
+ <tr><td><b>Algoritmo genético</b></td><td>${f(media(a))}</td><td>${desv(a).toFixed(2)}</td><td>${f(Math.max(...a))}</td><td>${f(Math.min(...a))}</td></tr>
+ <tr><td>Búsqueda aleatoria</td><td>${f(media(b))}</td><td>${desv(b).toFixed(2)}</td><td>${f(Math.max(...b))}</td><td>${f(Math.min(...b))}</td></tr></tbody></table>
+ <div class="note"><b>Conclusión:</b> con el mismo costo computacional, el algoritmo genético obtuvo en promedio ${(media(a)-media(b)).toFixed(1)} puntos más que la búsqueda aleatoria y la superó en ${gana} de ${R} corridas. ${desv(a)<desv(b)?'Además fue más estable (menor desviación).':''}</div>`;bloquear(false)},60)}
+function limpiar(){if(run)return;$('nombre').value='';$('presupuesto').value=5000;$('talla').value='mediana';$('vac').value='parcial';$('urg').value='rutina';hG=[];hP=[];hA=[];['sGen','sAvg','sAl'].forEach(i=>$(i).textContent='0');$('sBest').textContent='0%';$('barra').style.width='0%';
+ $('estado').textContent='Esperando el inicio del algoritmo.';$('hist').innerHTML='<tr><td colspan="4">Sin datos.</td></tr>';$('res').innerHTML='<p style="text-align:center;color:var(--mut)">Ejecuta el algoritmo para ver el resultado.</p>';$('cmp').innerHTML='<p style="text-align:center;color:var(--mut)">Pulsa «Validar» para repetir ambos métodos 30 veces y comparar resultados.</p>';graficar()}
+G=50;graficar();
+</script></body></html>
